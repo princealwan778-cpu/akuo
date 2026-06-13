@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PromptVault</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#06060f;--surface:#0d0d1a;--card:#10101e;
+  --border:#1a1a30;--border2:#ffffff0f;
+  --accent:#6d55ff;--accent2:#9d85ff;--glow:#6d55ff44;
+  --green:#00e5a0;--text:#eeeeff;--muted:#5a5a80;--muted2:#7a7aaa;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;top:-200px;left:50%;transform:translateX(-50%);width:900px;height:600px;background:radial-gradient(ellipse,#3d2aff18 0%,transparent 70%);pointer-events:none;z-index:0}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:200;background:#06060fdd;backdrop-filter:blur(20px);border-bottom:1px solid var(--border2);padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:36px;height:36px;background:linear-gradient(135deg,#6d55ff,#9d85ff);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 16px #6d55ff44}
+.logo-name{font-size:16px;font-weight:800;letter-spacing:-.5px}
+.logo-name span{background:linear-gradient(90deg,var(--accent2),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.pill{background:var(--border);color:var(--muted2);font-size:12px;font-weight:600;padding:4px 12px;border-radius:99px;border:1px solid var(--border2)}
+.btn-header{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;padding:8px 16px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 0 14px var(--glow)}
+
+/* HERO */
+.hero{position:relative;z-index:1;text-align:center;padding:48px 20px 36px}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;background:rgba(109,85,255,.12);border:1px solid rgba(109,85,255,.25);border-radius:99px;padding:5px 14px;font-size:11px;font-weight:600;color:var(--accent2);letter-spacing:1px;text-transform:uppercase;margin-bottom:16px}
+.hero-title{font-size:clamp(24px,6vw,42px);font-weight:800;letter-spacing:-1.5px;line-height:1.15;margin-bottom:10px;background:linear-gradient(145deg,#fff 30%,#9d85ff 70%,#00e5a0);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{color:var(--muted2);font-size:14px;max-width:380px;margin:0 auto;line-height:1.6}
+.stats-row{display:flex;justify-content:center;gap:28px;margin-top:24px;flex-wrap:wrap}
+.stat-item{display:flex;flex-direction:column;align-items:center;gap:2px}
+.stat-num{font-size:20px;font-weight:800;background:linear-gradient(90deg,var(--accent2),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+
+/* MAIN */
+main{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:0 14px 100px}
+
+/* TOOLBAR */
+.toolbar{display:flex;gap:8px;margin-bottom:16px;align-items:center}
+.search-wrap{position:relative;flex:1}
+.search-wrap input{width:100%;padding:11px 14px 11px 40px;background:var(--card);border:1px solid var(--border);border-radius:12px;color:var(--text);font-size:14px;outline:none;transition:border-color .2s}
+.search-wrap input:focus{border-color:var(--accent)}
+.search-ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:16px;pointer-events:none}
+.sort-btn{padding:0 14px;height:44px;background:var(--card);border:1px solid var(--border);border-radius:12px;color:var(--muted2);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+
+/* TABS */
+.tabs-wrap{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.tab{display:flex;align-items:center;gap:5px;padding:6px 14px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--muted2);font-size:12px;font-weight:500;cursor:pointer;transition:all .2s}
+.tab.active{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff;box-shadow:0 0 12px var(--glow)}
+.tab-count{font-size:10px;background:rgba(255,255,255,.15);border-radius:99px;padding:1px 6px}
+
+/* SECTION LABEL */
+.section-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* CARDS */
+.prompt-grid{display:flex;flex-direction:column;gap:10px}
+.prompt-card{background:var(--card);border:1px solid var(--border2);border-radius:16px;overflow:hidden;transition:border-color .25s,transform .25s,box-shadow .25s;animation:fadeUp .3s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.prompt-card:hover{border-color:rgba(109,85,255,.4);transform:translateY(-2px);box-shadow:0 8px 28px #0004}
+.card-strip{height:3px;width:100%}
+.card-inner{padding:16px 18px 14px}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.card-title-group{flex:1;min-width:0}
+.card-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-date{font-size:11px;color:var(--muted)}
+.cat-badge{flex-shrink:0;font-size:10px;font-weight:600;padding:3px 10px;border-radius:99px}
+.card-body{border:1px solid var(--border2);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.75;color:#9090c0;white-space:pre-wrap;word-break:break-word;max-height:90px;overflow:hidden;position:relative;transition:max-height .4s ease}
+.card-body::after{content:'';position:absolute;bottom:0;left:0;right:0;height:32px;background:linear-gradient(transparent,var(--card));pointer-events:none;transition:opacity .3s}
+.card-body.expanded{max-height:500px}
+.card-body.expanded::after{opacity:0}
+.card-footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-actions{display:flex;gap:6px}
+.act-btn{padding:6px 14px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif}
+.act-copy{background:rgba(0,229,160,.1);color:var(--green);border:1px solid rgba(0,229,160,.2)}
+.act-copy:hover{background:rgba(0,229,160,.2)}
+.act-copy.done{background:var(--green);color:#000;border-color:var(--green)}
+.act-expand{background:rgba(255,255,255,.05);color:var(--muted2);border:1px solid var(--border2)}
+.act-expand:hover{background:rgba(255,255,255,.1);color:var(--text)}
+.char-count{font-size:11px;color:var(--muted)}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-icon-wrap{width:72px;height:72px;background:rgba(109,85,255,.1);border:1px solid rgba(109,85,255,.2);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px}
+.empty-state h3{font-size:16px;color:var(--text);margin-bottom:6px}
+.empty-state p{font-size:13px}
+
+/* FAB */
+.fab{position:fixed;bottom:24px;right:18px;z-index:150;width:54px;height:54px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:16px;color:#fff;font-size:24px;cursor:pointer;box-shadow:0 4px 20px var(--glow);display:flex;align-items:center;justify-content:center;transition:transform .2s}
+.fab:active{transform:scale(.95)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:#000a;backdrop-filter:blur(6px);z-index:300;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:24px 24px 0 0;padding:20px 20px 36px;width:100%;max-width:600px;max-height:92vh;overflow-y:auto;transform:translateY(100%);transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:99px;margin:0 auto 20px}
+.modal h2{font-size:17px;font-weight:700;margin-bottom:18px}
+.modal h2 span{color:var(--accent2)}
+.form-group{margin-bottom:12px}
+.form-label{display:block;font-size:11px;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.form-row-2{display:flex;gap:10px}
+.form-row-2 .form-group{flex:1}
+input[type=text],select,textarea{width:100%;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-family:'Inter',sans-serif;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none}
+input[type=text]:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+textarea{font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;min-height:130px;resize:vertical}
+select{cursor:pointer}
+select option{background:#0d0d1a}
+.char-info{font-size:11px;color:var(--muted);text-align:right;margin-top:4px}
+.btn-save{width:100%;padding:14px;background:linear-gradient(135deg,var(--accent),#a78bfa);border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin-top:8px;box-shadow:0 4px 20px var(--glow);transition:opacity .2s}
+.btn-save:active{opacity:.85}
+.btn-cancel{width:100%;padding:12px;background:transparent;border:1px solid var(--border);border-radius:12px;color:var(--muted2);font-size:14px;font-weight:600;cursor:pointer;margin-top:8px}
+
+/* TOAST */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:#1a1a2e;border:1px solid var(--border);color:var(--text);padding:10px 20px;border-radius:12px;font-size:13px;font-weight:500;z-index:999;transition:transform .3s,opacity .3s;opacity:0;pointer-events:none;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+@media(max-width:480px){
+  .form-row-2{flex-direction:column}
+  .logo-name{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">✦</div>
+    <div class="logo-name">Prompt<span>Vault</span></div>
+  </div>
+  <div class="header-right" style="display:flex;align-items:center;gap:8px">
+    <span class="pill" id="headerCount">0 prompts</span>
+    <button class="btn-header" onclick="openModal()">+ Tambah</button>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-eyebrow">✦ Bagi Bagi Prompt Ai</div>
+  <h1 class="hero-title">By • KloneTzy<br>Tunggu apa lagi lek Gas👇</h1>
+  <p class="hero-sub">Jika ingin menambahkan Prompt Sendiri tinggal Klik pojok kanan bawah Logo (+) Atau tambah Lalu pilih kategori Ai Support apa prompt lu
+  Lalu tambah selesai.</p>
+  <div class="stats-row">
+    <div class="stat-item"><span class="stat-num" id="statTotal">0</span><span class="stat-label">Prompt</span></div>
+    <div class="stat-item"><span class="stat-num" id="statCats">0</span><span class="stat-label">Kategori</span></div>
+    <div class="stat-item"><span class="stat-num" id="statChars">0</span><span class="stat-label">Karakter</span></div>
+  </div>
+</div>
+
+<main>
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="search-ico">🔍</span>
+      <input type="text" id="searchInput" placeholder="Cari prompt..." oninput="render()">
+    </div>
+    <button class="sort-btn" onclick="toggleSort()">⇅ <span id="sortLabel">Terbaru</span></button>
+  </div>
+  <div class="tabs-wrap" id="tabsWrap"></div>
+  <div class="section-label" id="sectionLabel">Semua Prompt</div>
+  <div class="prompt-grid" id="grid"></div>
+</main>
+
+<button class="fab" onclick="openModal()">+</button>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="overlay" onclick="overlayClick(event)">
+  <div class="modal" id="modal">
+    <div class="modal-handle"></div>
+    <h2>✦ Tambah <span>Prompt Baru</span></h2>
+
+    <div class="form-group">
+      <label class="form-label">Judul</label>
+      <input type="text" id="fTitle" placeholder="Nama prompt kamu..." maxlength="80">
+    </div>
+
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label">Kategori</label>
+        <select id="fCat">
+          <option>ChatGPT</option>
+          <option>Claude</option>
+          <option>Deepsek</option>
+          <option>Gemini</option>
+          <option>Preplexity</option>
+          <option>DOLA</option>
+          <option>GROK</option>
+          <option>Llma</option>
+          <option>QWEEN</option>
+          <option>Bebas pakai</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Platform</label>
+        <select id="fPlatform">
+          <option>Universal</option>
+          <option>GPT-4o</option>
+          <option>Claude 3.5</option>
+          <option>Gemini 1.5</option>
+          <option>Llama 3</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Isi Prompt</label>
+      <textarea id="fText" placeholder="Tulis atau paste prompt kamu di sini..." oninput="updateChar()"></textarea>
+      <div class="char-info" id="charInfo">0 karakter</div>
+    </div>
+
+    <button class="btn-save" onclick="savePrompt()">Simpan ke Vault ✦</button>
+    <button class="btn-cancel" onclick="closeModal()">Batal</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let prompts = JSON.parse(localStorage.getItem('pv3') || '[]');
+let sortAsc = false;
+let activeTab = 'Semua';
+
+function save(){ localStorage.setItem('pv3', JSON.stringify(prompts)); }
+function now(){ return new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+const CAT = {
+  ChatGPT:    {bg:'rgba(16,163,127,.12)', color:'#10a37f', border:'rgba(16,163,127,.25)',  strip:'linear-gradient(90deg,#10a37f,#00e5a0)'},
+  Claude:     {bg:'rgba(206,125,71,.12)', color:'#ce7d47', border:'rgba(206,125,71,.25)',  strip:'linear-gradient(90deg,#ce7d47,#f5c077)'},
+  Midjourney: {bg:'rgba(200,200,200,.08)',color:'#aaa',    border:'rgba(200,200,200,.15)', strip:'linear-gradient(90deg,#888,#ccc)'},
+  Gemini:     {bg:'rgba(66,133,244,.12)', color:'#4285f4', border:'rgba(66,133,244,.25)',  strip:'linear-gradient(90deg,#4285f4,#a78bfa)'},
+  Coding:     {bg:'rgba(109,85,255,.12)', color:'#9d85ff', border:'rgba(109,85,255,.25)',  strip:'linear-gradient(90deg,#6d55ff,#a78bfa)'},
+  Writing:    {bg:'rgba(255,95,160,.1)',  color:'#ff5fa0', border:'rgba(255,95,160,.22)',  strip:'linear-gradient(90deg,#ff5fa0,#ff9966)'},
+  Design:     {bg:'rgba(251,191,36,.1)',  color:'#fbbf24', border:'rgba(251,191,36,.22)',  strip:'linear-gradient(90deg,#fbbf24,#f97316)'},
+  Business:   {bg:'rgba(34,211,165,.1)',  color:'#22d3a5', border:'rgba(34,211,165,.22)',  strip:'linear-gradient(90deg,#22d3a5,#4285f4)'},
+  Lainnya:    {bg:'rgba(255,255,255,.06)',color:'#888',    border:'rgba(255,255,255,.1)',  strip:'linear-gradient(90deg,#555,#888)'},
+};
+function getC(cat){ return CAT[cat]||CAT['Lainnya']; }
+
+// MODAL
+function openModal(){
+  document.getElementById('overlay').classList.add('open');
+  setTimeout(()=>document.getElementById('fTitle').focus(),300);
+}
+function closeModal(){
+  document.getElementById('overlay').classList.remove('open');
+}
+function overlayClick(e){
+  if(e.target===document.getElementById('overlay')) closeModal();
+}
+function updateChar(){
+  const n = document.getElementById('fText').value.length;
+  document.getElementById('charInfo').textContent = n.toLocaleString('id')+' karakter';
+}
+
+// SAVE
+function savePrompt(){
+  const title = document.getElementById('fTitle').value.trim();
+  const text  = document.getElementById('fText').value.trim();
+  const cat   = document.getElementById('fCat').value;
+  const plat  = document.getElementById('fPlatform').value;
+
+  if(!title){ showToast('⚠️ Judul tidak boleh kosong'); return; }
+  if(!text){  showToast('⚠️ Isi prompt tidak boleh kosong'); return; }
+
+  prompts.unshift({ id:Date.now(), title, category:cat, platform:plat, text, date:now() });
+  save();
+  render();
+  closeModal();
+
+  // Reset form
+  document.getElementById('fTitle').value='';
+  document.getElementById('fText').value='';
+  document.getElementById('charInfo').textContent='0 karakter';
+
+  showToast('✦ Prompt berhasil disimpan!');
+}
+
+// COPY
+function copyPrompt(id, btn){
+  const p = prompts.find(x=>x.id===id);
+  if(!p) return;
+  const done = ()=>{
+    btn.textContent='✓ Tersalin!';
+    btn.classList.add('done');
+    showToast('✦ Prompt disalin ke clipboard!');
+    setTimeout(()=>{ btn.textContent='⎘ Salin'; btn.classList.remove('done'); }, 2000);
+  };
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(p.text).then(done).catch(()=>fallbackCopy(p.text,done));
+  } else {
+    fallbackCopy(p.text,done);
+  }
+}
+function fallbackCopy(text,cb){
+  const ta=document.createElement('textarea');
+  ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  cb();
+}
+
+// EXPAND
+function toggleExpand(id,btn){
+  const el=document.getElementById('pb-'+id);
+  el.classList.toggle('expanded');
+  btn.textContent=el.classList.contains('expanded')? '▲ Tutup':'▼ Lihat';
+}
+
+// SORT
+function toggleSort(){
+  sortAsc=!sortAsc;
+  document.getElementById('sortLabel').textContent=sortAsc?'Terlama':'Terbaru';
+  render();
+}
+
+// RENDER
+function render(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  let list=[...prompts];
+  if(activeTab!=='Semua') list=list.filter(p=>p.category===activeTab);
+  if(q) list=list.filter(p=>p.title.toLowerCase().includes(q)||p.text.toLowerCase().includes(q));
+  if(!sortAsc) list.reverse();
+
+  // Stats
+  const allCats=[...new Set(prompts.map(p=>p.category))];
+  const totalChars=prompts.reduce((a,p)=>a+p.text.length,0);
+  document.getElementById('statTotal').textContent=prompts.length;
+  document.getElementById('statCats').textContent=allCats.length;
+  document.getElementById('statChars').textContent=totalChars>999?(totalChars/1000).toFixed(1)+'k':totalChars;
+  document.getElementById('headerCount').textContent=prompts.length+' prompt'+(prompts.length!==1?'s':'');
+
+  // Tabs
+  const cats=['Semua',...allCats];
+  document.getElementById('tabsWrap').innerHTML=cats.map(cat=>{
+    const cnt=cat==='Semua'?prompts.length:prompts.filter(p=>p.category===cat).length;
+    return `<button class="tab ${cat===activeTab?'active':''}" onclick="setTab('${cat}')">${cat}<span class="tab-count">${cnt}</span></button>`;
+  }).join('');
+
+  document.getElementById('sectionLabel').textContent=
+    activeTab==='Semua'?`${list.length} Prompt${q?' ditemukan':''}`:`${activeTab} — ${list.length} Prompt`;
+
+  const grid=document.getElementById('grid');
+  if(!list.length){
+    grid.innerHTML=`<div class="empty-state">
+      <div class="empty-icon-wrap">✦</div>
+      <h3>${q||activeTab!=='Semua'?'Tidak ditemukan':'Vault masih kosong'}</h3>
+      <p>${q||activeTab!=='Semua'?'Coba kata kunci atau kategori lain':'Tambahkan prompt pertamamu dengan tombol + di bawah'}</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML=list.map((p,i)=>{
+    const c=getC(p.category);
+    return `<div class="prompt-card" style="animation-delay:${i*.04}s">
+      <div class="card-strip" style="background:${c.strip}"></div>
+      <div class="card-inner">
+        <div class="card-top">
+          <div class="card-title-group">
+            <div class="card-title">${esc(p.title)}</div>
+            <div class="card-date">${p.platform} · ${p.date}</div>
+          </div>
+          <span class="cat-badge" style="background:${c.bg};color:${c.color};border:1px solid ${c.border}">${p.category}</span>
+        </div>
+        <div class="card-body" id="pb-${p.id}">${esc(p.text)}</div>
+        <div class="card-footer">
+          <div class="card-actions">
+            <button class="act-btn act-copy" onclick="copyPrompt(${p.id},this)">⎘ Salin</button>
+            <button class="act-btn act-expand" onclick="toggleExpand(${p.id},this)">▼ Lihat</button>
+          </div>
+          <span class="char-count">${p.text.length.toLocaleString('id')} kar</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setTab(cat){ activeTab=cat; render(); }
+
+let toastTimer;
+function showToast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+render();
+</script>
+</body>
+</html>
